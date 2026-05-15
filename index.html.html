@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Figus 2026 — Intercambiá tu álbum Panini</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+:root {
+  --g: #1A6B3C; --gm: #2E9E5B; --gl: #E8F5EE; --gc: #9FE1CB; --gd: #085041;
+  --am: #F5B800; --al: #FFF8E1; --ac: #FAC775;
+  --bl: #E6F1FB; --bc: #B5D4F4; --bm: #185FA5; --bd2: #0C447C;
+  --rl: #FCEBEB; --rc: #F09595; --rm: #A32D2D;
+  --bg: #F7F6F2; --card: #FFFFFF; --border: rgba(0,0,0,.1);
+  --t: #1a1a1a; --t2: #666; --t3: #999;
+  --r: 14px; --shadow: 0 2px 12px rgba(0,0,0,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--t);font-size:15px;overscroll-behavior:none;}
+h1,h2,h3,.display{font-family:'Syne',sans-serif;}
+
+/* APP SHELL */
+#app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;overflow:hidden;}
+.screen{display:none;flex-direction:column;min-height:100vh;animation:fadeIn .18s ease;}
+.screen.active{display:flex;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* TOPBAR */
+.topbar{background:var(--g);padding:52px 16px 14px;color:#fff;position:sticky;top:0;z-index:10;}
+.topbar-inner{display:flex;align-items:center;gap:10px;}
+.topbar h1{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;flex:1;}
+.topbar .sub{font-size:11px;opacity:.7;margin-top:1px;}
+.topbar-back{cursor:pointer;padding:4px;margin-right:4px;display:flex;align-items:center;}
+.topbar-actions{display:flex;gap:12px;align-items:center;}
+.topbar-actions i{font-size:20px;cursor:pointer;opacity:.9;}
+
+/* BOTTOM NAV */
+.bnav{display:flex;background:var(--card);border-top:1px solid var(--border);padding:8px 0 20px;position:sticky;bottom:0;z-index:10;}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--t2);cursor:pointer;padding:2px 0;transition:color .15s;position:relative;}
+.bni.on{color:var(--g);}
+.bni i{font-size:22px;}
+.bni .badge{position:absolute;top:0;right:calc(50% - 18px);background:var(--rm);color:#fff;border-radius:10px;font-size:9px;padding:1px 5px;font-weight:500;}
+
+/* SCROLLABLE BODY */
+.sbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:16px;}
+.sbody::-webkit-scrollbar{display:none;}
+
+/* BUTTONS */
+.btn{font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;padding:13px 20px;border-radius:10px;cursor:pointer;border:none;transition:all .15s;display:inline-flex;align-items:center;justify-content:center;gap:8px;}
+.btn:active{transform:scale(.97);}
+.btn-p{background:var(--g);color:#fff;width:100%;}
+.btn-p:hover{background:var(--gm);}
+.btn-o{background:transparent;color:var(--g);border:1.5px solid var(--g);width:100%;}
+.btn-gr{background:transparent;color:var(--t2);border:1px solid var(--border);}
+.btn-sm{font-size:12px;padding:7px 14px;border-radius:8px;}
+.btn-danger{background:var(--rl);color:var(--rm);border:1px solid var(--rc);}
+
+/* CARDS */
+.card{background:var(--card);border-radius:var(--r);border:1px solid var(--border);padding:14px;}
+.card+.card{margin-top:10px;}
+
+/* PILLS */
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px;white-space:nowrap;}
+.pg{background:var(--gl);color:var(--gd);}
+.pa{background:var(--al);color:#633806;}
+.pb{background:var(--bl);color:var(--bd2);}
+.pr{background:var(--rl);color:var(--rm);}
+.pgr{background:var(--bg);color:var(--t2);border:1px solid var(--border);}
+
+/* PROGRESS */
+.prog{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;}
+.prog-f{height:100%;background:var(--gm);border-radius:3px;transition:width .4s ease;}
+
+/* FORM ELEMENTS */
+input[type=text],input[type=email],select,textarea{
+  font-family:'DM Sans',sans-serif;background:var(--bg);border:1px solid var(--border);
+  border-radius:10px;padding:12px 14px;font-size:14px;color:var(--t);outline:none;width:100%;
+  transition:border .15s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--g);}
+textarea{resize:none;}
+
+/* STICKERS */
+.stk-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+.stk{aspect-ratio:2/3;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;border:1.5px solid var(--border);background:var(--bg);transition:transform .1s;user-select:none;}
+.stk:active{transform:scale(.88);}
+.stk .sn{font-size:11px;font-weight:700;font-family:'Syne',sans-serif;color:var(--t);}
+.stk .sc{font-size:8px;color:var(--t3);}
+.stk.h{background:var(--gl);border-color:var(--gc);}
+.stk.h .sn{color:var(--gd);}
+.stk.h .sc{color:var(--gd);}
+.stk.r{background:var(--bl);border-color:var(--bc);}
+.stk.r .sn{color:var(--bd2);}
+.stk.r .sc{color:var(--bd2);}
+.stk.r .rx{position:absolute;top:-4px;right:-4px;background:var(--bm);color:#fff;border-radius:50%;width:14px;height:14px;font-size:8px;display:flex;align-items:center;justify-content:center;font-weight:700;}
+.stk.sel{outline:2.5px solid var(--g);outline-offset:1px;}
+
+/* TOGGLE */
+.toggle{width:44px;height:24px;border-radius:12px;background:var(--gc);display:flex;align-items:center;padding:0 3px;cursor:pointer;transition:background .2s;flex-shrink:0;}
+.toggle.off{background:var(--border);}
+.toggle-k{width:18px;height:18px;background:#fff;border-radius:50%;margin-left:auto;transition:margin .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.toggle.off .toggle-k{margin-left:0;}
+
+/* AVATAR */
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;flex-shrink:0;}
+.av-g{background:var(--gl);color:var(--gd);}
+.av-b{background:var(--bl);color:var(--bd2);}
+.av-a{background:var(--al);color:#633806);}
+.av-p{background:#F3EFFE;color:#4C3E99;}
+
+/* USER ROW */
+.urow{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.urow:last-child{border-bottom:none;}
+.uname{font-size:14px;font-weight:500;color:var(--t);}
+.umeta{font-size:12px;color:var(--t2);margin-top:2px;}
+.stars{color:var(--am);font-size:12px;letter-spacing:1px;}
+
+/* MINI STICKER */
+.mstk{width:40px;height:56px;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;}
+.ms-g{background:var(--gl);border:1px solid var(--gc);}
+.ms-a{background:var(--al);border:1px solid var(--ac);}
+.ms-b{background:var(--bl);border:1px solid var(--bc);}
+.ms-n{background:var(--bg);border:1px dashed var(--border);}
+.mstk .mn{font-size:10px;font-weight:700;font-family:'Syne',sans-serif;}
+.mstk .mc{font-size:8px;}
+.ms-g .mn,.ms-g .mc{color:var(--gd);}
+.ms-a .mn,.ms-a .mc{color:#633806;}
+.ms-b .mn,.ms-b .mc{color:var(--bd2);}
+
+/* SECTION HEADER */
+.sec-hd{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--t);margin-bottom:10px;}
+.sec-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:14px 0;}
+
+/* CHIPS */
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{font-size:12px;padding:6px 13px;border-radius:20px;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--t2);white-space:nowrap;transition:all .15s;font-weight:500;}
+.chip.on{background:var(--g);color:#fff;border-color:var(--g);}
+
+/* TOAST */
+.toast-wrap{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:100;pointer-events:none;}
+.toast{background:#1a1a1a;color:#fff;font-size:13px;padding:10px 20px;border-radius:20px;white-space:nowrap;opacity:0;transition:opacity .25s;font-weight:500;}
+.toast.show{opacity:1;}
+
+/* MATCH BANNER */
+.match-bar{background:var(--al);border:1px solid var(--ac);border-radius:var(--r);padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+
+/* CHAT */
+.chat-bubble{max-width:78%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.55;margin-bottom:4px;}
+.cb-in{background:var(--card);color:var(--t);border-bottom-left-radius:4px;align-self:flex-start;border:1px solid var(--border);}
+.cb-out{background:var(--g);color:#fff;border-bottom-right-radius:4px;align-self:flex-end;}
+.chat-col{display:flex;flex-direction:column;padding:14px 16px;gap:2px;}
+.chat-time{font-size:10px;color:var(--t3);text-align:center;margin:8px 0;}
+
+/* STEP DOTS */
+.steps{display:flex;gap:6px;justify-content:center;padding:12px 0 0;}
+.sdot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:all .2s;}
+.sdot.on{background:var(--g);width:24px;border-radius:4px;}
+.sdot.done{background:var(--gc);}
+
+/* GROUP HEADER */
+.grp-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--border);cursor:pointer;position:sticky;top:0;z-index:2;}
+.grp-hd-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--t);}
+
+/* SPLASH CARDS */
+.feat-card{background:var(--card);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:1px solid var(--border);}
+.feat-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;}
+
+/* REPORT */
+.report-opt{border:1px solid var(--border);border-radius:var(--r);padding:13px 14px;cursor:pointer;display:flex;align-items:center;gap:12px;margin-bottom:8px;transition:background .12s;}
+.report-opt:active{background:var(--bg);}
+.report-opt.sel{background:var(--rl);border-color:var(--rc);}
+
+/* OFFER CARD */
+.offer-c{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px;}
+
+/* RATING STAR */
+.star-pick{display:flex;gap:8px;justify-content:center;font-size:36px;cursor:pointer;margin:10px 0;}
+
+/* SEARCH */
+.search-bar{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:12px;}
+.search-bar input{background:none;border:none;outline:none;font-size:14px;color:var(--t);flex:1;font-family:'DM Sans',sans-serif;}
+
+/* COMPAT BAR */
+.compat{height:4px;border-radius:2px;background:var(--bg);}
+.compat-f{height:100%;background:var(--gm);border-radius:2px;}
+
+p16{padding:16px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ========== SPLASH ========== -->
+<div class="screen active" id="s-splash">
+  <div style="flex:1;display:flex;flex-direction:column;padding:0;overflow-y:auto;">
+    <div style="background:var(--g);padding:60px 24px 32px;text-align:center;">
+      <div style="font-size:56px;margin-bottom:12px;">⚽</div>
+      <h1 style="font-size:32px;font-weight:800;color:#fff;line-height:1.1;margin-bottom:8px;">Figus 2026</h1>
+      <p style="font-size:14px;color:rgba(255,255,255,.75);line-height:1.6;max-width:280px;margin:0 auto;">Intercambiá figuritas del álbum oficial Panini con coleccionistas de todo el mundo hispanohablante</p>
+    </div>
+    <div style="padding:24px 16px;flex:1;display:flex;flex-direction:column;gap:16px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+        <div class="feat-card"><div class="feat-icon" style="background:var(--gl);"><i class="ti ti-layout-grid" style="color:var(--g);font-size:22px;" aria-hidden="true"></i></div><div style="font-size:11px;font-weight:500;color:var(--t);">Álbum digital</div></div>
+        <div class="feat-card"><div class="feat-icon" style="background:var(--bl);"><i class="ti ti-arrows-left-right" style="color:var(--bm);font-size:22px;" aria-hidden="true"></i></div><div style="font-size:11px;font-weight:500;color:var(--t);">Intercambiá</div></div>
+        <div class="feat-card"><div class="feat-icon" style="background:var(--al);"><i class="ti ti-message-2" style="color:#633806;font-size:22px;" aria-hidden="true"></i></div><div style="font-size:11px;font-weight:500;color:var(--t);">Coordiná</div></div>
+      </div>
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px;">
+        <button class="btn btn-p" onclick="nav('s-onboarding')"><i class="ti ti-brand-google" aria-hidden="true"></i>Continuar con Google</button>
+        <button class="btn" style="background:var(--t);color:#fff;width:100%;" onclick="nav('s-onboarding')"><i class="ti ti-brand-apple" aria-hidden="true"></i>Continuar con Apple</button>
+        <p style="font-size:11px;color:var(--t3);text-align:center;line-height:1.6;">Al continuar aceptás los <span style="color:var(--g);cursor:pointer;">Términos de uso</span> y la <span style="color:var(--g);cursor:pointer;">Política de privacidad</span>. Debes tener al menos 13 años.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ONBOARDING ========== -->
+<div class="screen" id="s-onboarding">
+  <div style="background:var(--g);padding:52px 16px 16px;">
+    <div class="topbar-inner">
+      <div class="topbar-back" onclick="nav('s-splash')"><i class="ti ti-arrow-left" style="font-size:20px;color:#fff;" aria-hidden="true"></i></div>
+      <h1 style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:#fff;flex:1;">Tu perfil</h1>
+      <span style="font-size:11px;color:rgba(255,255,255,.65);">Paso 1 de 3</span>
+    </div>
+  </div>
+  <div class="steps"><div class="sdot on"></div><div class="sdot"></div><div class="sdot"></div></div>
+  <div class="sbody" style="padding:20px 16px;">
+    <div style="text-align:center;margin-bottom:20px;">
+      <div id="ob-avatar" style="width:72px;height:72px;border-radius:50%;background:var(--gl);margin:0 auto 8px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px dashed var(--gc);" onclick="toast('Foto cargada')"><i class="ti ti-camera" style="font-size:26px;color:var(--g);" aria-hidden="true"></i></div>
+      <p style="font-size:12px;color:var(--t2);">Foto opcional</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px;">
+      <div><label style="font-size:12px;color:var(--t2);margin-bottom:4px;display:block;">Tu nombre o apodo *</label>
+      <input type="text" id="ob-nombre" placeholder="Ej: Martín, El Figurero..." oninput="checkOnb()"></div>
+      <div><label style="font-size:12px;color:var(--t2);margin-bottom:4px;display:block;">País *</label>
+      <select id="ob-pais" onchange="checkOnb()"><option value="">Seleccioná tu país</option><option>Argentina</option><option>México</option><option>Chile</option><option>Colombia</option><option>Perú</option><option>Venezuela</option><option>Ecuador</option><option>Bolivia</option><option>Paraguay</option><option>Uruguay</option><option>España</option><option>Otro país hispanohablante</option></select></div>
+      <div><label style="font-size:12px;color:var(--t2);margin-bottom:4px;display:block;">Ciudad (opcional)</label>
+      <input type="text" id="ob-ciudad" placeholder="Ej: Buenos Aires, CDMX..."></div>
+    </div>
+    <div style="background:var(--bl);border-radius:var(--r);padding:12px 14px;margin-bottom:20px;display:flex;gap:10px;align-items:flex-start;">
+      <i class="ti ti-shield-check" style="font-size:16px;color:var(--bm);flex-shrink:0;margin-top:2px;" aria-hidden="true"></i>
+      <p style="font-size:12px;color:var(--bd2);line-height:1.6;">Tu ciudad y país son visibles para otros usuarios. Esto ayuda a coordinar intercambios presenciales o calcular costos de envío.</p>
+    </div>
+    <button class="btn btn-p" id="btn-ob-next" style="opacity:.4;pointer-events:none;" onclick="guardarPerfil()">Continuar</button>
+  </div>
+</div>
+
+<!-- ========== ONBOARDING PASO 2: MARCADO ========== -->
+<div class="screen" id="s-ob-album">
+  <div style="background:var(--g);padding:52px 16px 16px;">
+    <div class="topbar-inner">
+      <div class="topbar-back" onclick="nav('s-onboarding')"><i class="ti ti-arrow-left" style="font-size:20px;color:#fff;" aria-hidden="true"></i></div>
+      <h1 style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:#fff;flex:1;">Marcá tu álbum</h1>
+      <span style="font-size:11px;color:rgba(255,255,255,.65);">Paso 2 de 3</span>
+    </div>
+  </div>
+  <div class="steps"><div class="sdot done"></div><div class="sdot on"></div><div class="sdot"></div></div>
+  <div class="sbody" style="padding:20px 16px;">
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;">
+      <div id="met-rapido" class="card" style="cursor:pointer;border:2px solid var(--g);background:var(--gl);" onclick="selMetodo('rapido')">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <i class="ti ti-bolt" style="font-size:24px;color:var(--g);" aria-hidden="true"></i>
+          <div style="flex:1;"><p style="font-size:14px;font-weight:500;color:var(--gd);">Marcado rápido por país</p><p style="font-size:12px;color:var(--gd);margin-top:2px;">Tocás cada figurita: tengo / repetida / falta. ~5 min</p></div>
+          <span class="pill pg" style="font-size:10px;">Recomendado</span>
+        </div>
+      </div>
+      <div id="met-manual" class="card" style="cursor:pointer;" onclick="selMetodo('manual')">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <i class="ti ti-list-numbers" style="font-size:24px;color:var(--t2);" aria-hidden="true"></i>
+          <div><p style="font-size:14px;font-weight:500;color:var(--t);">Ingresá los números</p><p style="font-size:12px;color:var(--t2);margin-top:2px;">Escribís los números separados por comas</p></div>
+        </div>
+      </div>
+      <div class="card" style="cursor:pointer;" onclick="nav('s-ob-permisos')">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <i class="ti ti-clock" style="font-size:24px;color:var(--t2);" aria-hidden="true"></i>
+          <div><p style="font-size:14px;font-weight:500;color:var(--t);">Lo hago después</p><p style="font-size:12px;color:var(--t2);margin-top:2px;">Entrás al álbum vacío y marcás cuando quieras</p></div>
+        </div>
+      </div>
+    </div>
+    <div id="manual-area" style="display:none;margin-bottom:16px;">
+      <label style="font-size:12px;color:var(--t2);margin-bottom:4px;display:block;">Figuritas que tengo (sin repetir):</label>
+      <textarea id="inp-tengo" style="height:64px;margin-bottom:10px;" placeholder="Ej: 1, 3, 5, 12, 45..."></textarea>
+      <label style="font-size:12px;color:var(--t2);margin-bottom:4px;display:block;">Figuritas repetidas:</label>
+      <textarea id="inp-rep" style="height:50px;" placeholder="Ej: 3, 9, 22..."></textarea>
+    </div>
+    <button class="btn btn-p" id="btn-ob-album" onclick="goAlbumSetup()">Continuar con marcado rápido</button>
+  </div>
+</div>
+
+<!-- ========== ONBOARDING MARCADO PAISES ========== -->
+<div class="screen" id="s-ob-paises">
+  <div style="background:var(--g);padding:52px 16px 14px;">
+    <div class="topbar-inner">
+      <div class="topbar-back" onclick="nav('s-ob-album')"><i class="ti ti-arrow-left" style="font-size:20px;color:#fff;" aria-hidden="true"></i></div>
+      <div style="flex:1;"><h1 style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:#fff;">Elegí un país</h1><p id="pais-prog-txt" style="font-size:11px;color:rgba(255,255,255,.7);margin-top:2px;">0 / 690 figuritas marcadas</p></div>
+    </div>
+    <div class="prog" style="margin-top:10px;"><div class="prog-f" id="pais-prog-bar" style="width:0%"></div></div>
+  </div>
+  <div class="sbody" style="padding:14px;">
+    <div id="paises-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"></div>
+    <div style="margin-top:14px;">
+      <button class="btn btn-p" onclick="nav('s-ob-permisos')">Ver resumen y continuar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ONBOARDING MARCADO STICKERS ========== -->
+<div class="screen" id="s-ob-stickers">
+  <div style="background:var(--g);padding:52px 16px 14px;">
+    <div class="topbar-inner">
+      <div class="topbar-back" onclick="nav('s-ob-paises')"><i class="ti ti-arrow-left" style="font-size:20px;color:#fff;" aria-hidden="true"></i></div>
+      <h1 id="stk-title" style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:#fff;flex:1;">Argentina</h1>
+      <span id="stk-count" style="font-size:12px;color:rgba(255,255,255,.75);">0/10</span>
+    </div>
+  </div>
+  <div class="sbody" style="padding:14px;">
+    <div style="background:var(--card);border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+      <i class="ti ti-hand-click" style="font-size:16px;color:var(--t2);" aria-hidden="true"></i>
+      <p style="font-size:12px;color:var(--t2);">1 toque = tengo · 2 toques = repetida · 3 toques = falta</p>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <button class="btn btn-sm" style="background:var(--gl);color:var(--gd);border:1px solid var(--gc);flex:1;" onclick="marcarTodas('h')"><i class="ti ti-check" aria-hidden="true"></i>Todas: tengo</button>
+      <button class="btn btn-sm" style="background:var(--bl);color:var(--bd2);border:1px solid var(--bc);flex:1;" onclick="marcarTodas('')"><i class="ti ti-x" aria-hidden="true"></i>Resetear</button>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:12px;font-size:12px;color:var(--t2);">
+      <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;background:var(--gl);border-radius:3px;border:1px solid var(--gc);display:inline-block;"></span>Tengo</span>
+      <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;background:var(--bl);border-radius:3px;border:1px solid var(--bc);display:inline-block;"></span>Repetida</span>
+      <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;background:var(--bg);border-radius:3px;border:1px solid var(--border);display:inline-block;"></span>Falta</span>
+    </div>
+    <div class="stk-grid" id="ob-stk-grid"></div>
+    <div style="margin-top:14px;">
+      <button class="btn btn-p" onclick="guardarPais()"><i class="ti ti-check" aria-hidden="true"></i>Guardar y volver a países</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ONBOARDING PASO 3: PERMISOS ========== -->
+<div class="screen" id="s-ob-permisos">
+  <div style="background:var(--g);padding:52px 16px 16px;">
+    <div class="topbar-inner">
+      <div class="topbar-back" onclick="nav('s-ob-album')"><i class="ti ti-arrow-left" style="font-size:20px;color:#fff;" aria-hidden="true"></i></div>
+      <h1 style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:#fff;flex:1;">Configuración</h1>
+      <span style="font-size:11px;color:rgba(255,255,255,.65);">Paso 3 de 3</span>
+    </div>
+  </div>
+  <div class="steps"><div class="sdot done"></div><div class="sdot done"></div><div class="sdot on"></div></div>
+  <div class="sbody" style="padding:20px 16px;">
+    <div id="permisos-list"></div>
+    <div style="background:var(--rl);border-radius:var(--r);padding:12px 14px;margin-bottom:20px;display:flex;gap:10px;align-items:flex-start;">
+      <i class="ti ti-lock" style="font-size:16px;color:var(--rm);flex-shrink:0;margin-top:1px;" aria-hidden="true"></i>
+      <p style="font-size:12px;color:var(--rm);line-height:1.6;">Nunca compartimos tu información con terceros. Podés bloquear o reportar a cualquier persona en cualquier momento.</p>
+    </div>
+    <button class="btn btn-p" onclick="finalizarOnboarding()"><i class="ti ti-check" aria-hidden="true"></i>Empezar a intercambiar</button>
+  </div>
+</div>
+
+<!-- ========== ALBUM ========== -->
+<div class="screen" id="s-album">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <span style="font-size:20px;">⚽</span>
+      <div style="flex:1;"><h1>Figus 2026</h1><p class="sub">Álbum oficial Panini</p></div>
+      <div class="topbar-actions">
+        <i class="ti ti-bell" aria-hidden="true" onclick="nav('s-intercambios')"></i>
+        <i class="ti ti-search" aria-hidden="true" onclick="nav('s-buscar')"></i>
+      </div>
+    </div>
+  </div>
+  <div style="background:var(--card);border-bottom:1px solid var(--border);padding:12px 16px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <div>
+        <p style="font-size:12px;color:var(--t2);">Progreso del álbum</p>
+        <p id="alb-prog-num" style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--g);">0 <span style="font-size:13px;font-weight:400;color:var(--t2);">/ 690</span></p>
+      </div>
+      <div style="text-align:center;">
+        <p id="alb-rep-num" style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--bm);">0</p>
+        <p style="font-size:11px;color:var(--t2);">repetidas</p>
+      </div>
+    </div>
+    <div class="prog"><div class="prog-f" id="alb-prog-bar" style="width:0%"></div></div>
+    <div id="alb-pct" style="font-size:11px;color:var(--t2);margin-top:4px;">0% completado</div>
+  </div>
+  <div style="background:var(--card);border-bottom:1px solid var(--border);padding:10px 16px;">
+    <div class="chips" id="estado-chips">
+      <div class="chip on" data-f="all" onclick="setFiltroEstado(this,'all')">Todas</div>
+      <div class="chip" data-f="h" onclick="setFiltroEstado(this,'h')">Tengo</div>
+      <div class="chip" data-f="r" onclick="setFiltroEstado(this,'r')">Repetidas</div>
+      <div class="chip" data-f="n" onclick="setFiltroEstado(this,'n')">Me faltan</div>
+    </div>
+    <div class="chips" id="grupo-chips" style="margin-top:8px;">
+      <div class="chip on" data-g="all" onclick="setFiltroGrupo(this,'all')">Todos</div>
+    </div>
+  </div>
+  <div class="sbody" id="album-body"></div>
+  <div class="bnav">
+    <div class="bni on" onclick="nav('s-album')"><i class="ti ti-layout-grid" aria-hidden="true"></i>Álbum</div>
+    <div class="bni" onclick="nav('s-buscar')"><i class="ti ti-arrows-left-right" aria-hidden="true"></i>Cambiar</div>
+    <div class="bni" onclick="nav('s-intercambios')" id="bni-int"><i class="ti ti-arrows-left-right" style="display:none" aria-hidden="true"></i><i class="ti ti-bell" aria-hidden="true"></i>Ofertas</div>
+    <div class="bni" onclick="nav('s-chats')"><i class="ti ti-message-2" aria-hidden="true"></i>Chats</div>
+    <div class="bni" onclick="nav('s-perfil')"><i class="ti ti-user" aria-hidden="true"></i>Perfil</div>
+  </div>
+</div>
+
+<!-- ========== DETALLE FIGURITA ========== -->
+<div class="screen" id="s-sticker">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-back" onclick="nav('s-album')"><i class="ti ti-arrow-left" style="font-size:20px;color:#fff;" aria-hidden="true"></i></div>
+      <h1 id="stk-det-title">Figurita</h1>
+    </div>
+  </div>
+  <div class="sbody" style="padding:16px;">
+    <div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:20px;">
+      <div id="stk-det-card" style="width:90px;height:126px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;">
+        <div id="stk-det-num" style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;"></div>
+        <div id="stk-det-ctry" style="font-size:13px;"></div>
+      </div>
+      <div style="flex:1;">
+        <p id="stk-det-player" style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--t);margin-bottom:4px;"></p>
+        <p id="stk-det-group" style="font-size:13px;color:var(--t2);margin-bottom:10px;"></p>
+        <div id="stk-det-pill"></div>
+        <p id="stk-det-rep" style="font-size:12px;color:var(--t2);margin-top:6px;"></p>
+      </div>
+    </div>
+    <p class="sec-hd">Estado en mi álbum</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px;">
+      <div id="btn-h" style="border:1.5px solid var(--gc);background:var(--gl);border-radius:10px;padding:12px 8px;text-align:center;cursor:pointer;" onclick="setStickerState('h')"><i class="ti ti-check" style="font-size:18px;color:var(--gd);display:block;margin-bottom:4px;" aria-hidden="true"></i><p style="font-size:11px;font-weight:500;color:var(--gd);">La tengo</p></div>
+      <div id="btn-r" style="border:1.5px solid var(--bc);background:var(--bl);border-radius:10px;padding:12px 8px;text-align:center;cursor:pointer;" onclick="setStickerState('r')"><i class="ti ti-copy" style="font-size:18px;color:var(--bd2);display:block;margin-bottom:4px;" aria-hidden="true"></i><p style="font-size:11px;font-weight:500;color:var(--bd2);">Repetida</p></div>
+      <div id="btn-n" style="border:1.5px solid var(--ac);background:var(--al);border-radius:10px;padding:12px 8px;text-align:center;cursor:pointer;" onclick="setStickerState('n')"><i class="ti ti-x" style="font-size:18px;color:#633806;display:block;margin-bottom:4px;" aria-hidden="true"></i><p style="font-size:11px;font-weight:500;color:#633806;">Me falta</p></div>
+    </div>
+    <div id="stk-actions"></div>
+  </div>
+</div>
+
+<!-- ========== BUSCAR / INTERCAMBIAR ========== -->
+<div class="screen" id="s-buscar">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-back" onclick="nav('s-album')"><i class="ti ti-arrow-left" style="font-size:20px;color:#fff;" aria-hidden="true"></i></div>
+      <h1>Buscar intercambio</h1>
+    </div>
+  </div>
+  <div class="sbody" style="padding:14px;">
+    <div class="search-bar">
+      <i class="ti ti-search" style="font-size:18px;color:var(--t2);" aria-hidden="true"></i>
+      <input id="buscar-input" type="text" placeholder="Nº de figurita, país, jugador..." oninput="filtrarBuscar(this.value)">
+    </div>
+    <div class="chips" style="margin-bottom:14px;" id="buscar-chips">
+      <div class="chip on" onclick="filtrarBuscar('')">Todos</div>
+      <div class="chip" onclick="filtrarBuscarCtry('ARG')">Argentina</div>
+      <div class="chip" onclick="filtrarBuscarCtry('BRA')">Brasil</div>
+      <div class="chip" onclick="filtrarBuscarCtry('MEX')">México</div>
+      <div class="chip" onclick="filtrarBuscarCtry('ESP')">España</div>
+    </div>
+    <p id="buscar-title" class="sec-hd">Usuarios que tienen figus disponibles</p>
+    <div id="buscar-list"></div>
+    <div style="background:var(--bg);border:1px dashed var(--border);border-radius:10px;padding:12px;text-align:center;margin-top:10px;">
+      <p style="font-size:10px;color:var(--t3);margin-bottom:3px;">PUBLICIDAD</p>
+      <p style="font-size:12px;color:var(--t2);">[ Banner AdMob 320×50 ]</p>
+    </div>
+  </div>
+  <div class="bnav">
+    <div class="bni" onclick="nav('s-album')"><i class="ti ti-layout-grid" aria-hidden="true"></i>Álbum</div>
+    <div class="bni on"><i class="ti ti-arrows-left-right" aria-hidden="true"></i>Cambiar</div>
+    <div class="bni" onclick="nav('s-intercambios')"><i class="ti ti-bell" aria-hidden="true"></i>Ofertas</div>
+    <div class="bni" onclick="nav('s-chats')"><i class="ti ti-message-2" aria-hidden="true"></i>Chats</div>
+    <div class="bni" onclick="nav('s-perfil')"><i class="ti ti-user" aria-hidden="true"></i>Perfil</div>
+  </div>
+</div>
+
+<!-- ========== HACER OFERTA (3 pasos) ========== -->
+<div class="screen" id="s-oferta">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-back" onclick="nav('s-buscar')"><i class="ti ti-arrow-left" style="font-size:20px;color:#fff;" aria-hidden="true"></i></div>
+      <h1 id="oferta-title">Nueva oferta</h1>
+    </div>
+  </div>
+  <div class="steps" id="oferta-steps"><div class="sdot on"></div><div class="sdot"></div><div class="sdot"></div></div>
+  <div class="sbody" style="padding:16px;" id="oferta-body"></div>
+</div>
+
+<!-- ========== INTERCAMBIOS / OFERTAS ========== -->
+<div class="screen" id="s-intercambios">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-back" onclick="nav('s-album')"><i class="ti ti-arrow-left" style="font-size:20px;color:#fff;" aria-hidden="true"></i></div>
+      <h1>Intercambios</h1>
+      <span id="int-badge" class="pill pr" style="font-size:10px;display:none;">0 nuevas</span>
+    </div>
+  </div>
+  <div style="display:flex;background:var(--card);border-bottom:1px solid var(--border);" id="int-tabs">
+    <div style="flex:1;text-align:center;padding:11px 4px;font-size:13px;font-weight:500;cursor:pointer;color:var(--g);border-bottom:2px solid var(--g);" onclick="setIntTab(this,0)">Recibidas</div>
+    <div style="flex:1;text-align:center;padding:11px 4px;font-size:13px;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent;" onclick="setIntTab(this,1)">Enviadas</div>
+    <div style="flex:1;text-align:center;padding:11px 4px;font-size:13px;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent;" onclick="setIntTab(this,2)">Matches</div>
+  </div>
+  <div class="sbody" style="padding:14px;" id="int-body"></div>
+  <div class="bnav">
+    <div class="bni" onclick="nav('s-album')"><i class="ti ti-layout-grid" aria-hidden="true"></i>Álbum</div>
+    <div class="bni" onclick="nav('s-buscar')"><i class="ti ti-arrows-left-right" aria-hidden="true"></i>Cambiar</div>
+    <div class="bni on"><i class="ti ti-bell" aria-hidden="true"></i>Ofertas</div>
+    <div class="bni" onclick="nav('s-chats')"><i class="ti ti-message-2" aria-hidden="true"></i>Chats</div>
+    <div class="bni" onclick="nav('s-perfil')"><i class="ti ti-user" aria-hidden="true"></i>Perfil</div>
+  </div>
+</div>
+
+<!-- ========== CHATS ========== -->
+<div class="screen" id="s-chats">
+  <div class="topbar"><div class="topbar-inner"><h1>Mis chats</h1></div></div>
+  <div class="sbody" style="padding:14px;" id="chats-body"></div>
+  <div class="bnav">
+    <div class="bni" onclick="nav('s-album')"><i class="ti ti-layout-grid" aria-hidden="true"></i>Álbum</div>
+    <div class="bni" onclick="nav('s-buscar')"><i class="ti ti-arrows-left-right" aria-hidden="true"></i>Cambiar</div>
+    <div class="bni" onclick="nav('s-intercambios')"><i class="ti ti-bell" aria-hidden="true"></i>Ofertas</div>
+    <div class="bni on"><i class="ti ti-message-2" aria-hidden="true"></i>Chats</div>
+    <div class="bni" onclick="nav('s-perfil')"><i class="ti ti-user" aria-hidden="true"></i>Perfil</div>
+  </div>
+</div>
+
+<!-- ========== CHAT INDIVIDUAL ========== -->
+<div class="screen" id="s-chat">
+  <div style="background:var(--g);padding:52px 14px 12px;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="topbar-back" onclick="nav('s-chats')"><i class="ti ti-arrow-left" style="font-size:20px;color:#fff;" aria-hidden="true"></i></div>
+      <div id="chat-av" class="av av-g" style="width:34px;height:34px;font-size:13px;">MR</div>
+      <div style="flex:1;"><p id="chat-nom" style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:#fff;">Martín</p><p id="chat-loc" style="font-size:11px;color:rgba(255,255,255,.7);">Buenos Aires · Match confirmado</p></div>
+      <i class="ti ti-dots-vertical" style="font-size:18px;color:#fff;cursor:pointer;" aria-hidden="true" onclick="nav('s-reporte')"></i>
+    </div>
+  </div>
+  <div id="chat-banner" style="background:var(--al);border-bottom:1px solid var(--ac);padding:8px 16px;font-size:12px;color:#633806;"></div>
+  <div class="sbody" id="chat-msgs" style="display:flex;flex-direction:column;"></div>
+  <div style="background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:8px 14px;display:flex;align-items:center;justify-content:space-between;">
+    <p style="font-size:12px;color:var(--t2);">¿Se concretó el intercambio?</p>
+    <button class="btn btn-sm btn-p" onclick="nav('s-valorar')">Confirmar y valorar</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);">
+    <input id="chat-input" type="text" style="border-radius:22px;padding:10px 16px;" placeholder="Escribí un mensaje..." onkeydown="if(event.key==='Enter')sendMsg()">
+    <button style="width:40px;height:40px;border-radius:50%;background:var(--g);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;" onclick="sendMsg()" aria-label="Enviar"><i class="ti ti-send" style="font-size:16px;color:#fff;" aria-hidden="true"></i></button>
+  </div>
+</div>
+
+<!-- ========== VALORAR ========== -->
+<div class="screen" id="s-valorar">
+  <div class="topbar"><div class="topbar-inner"><div class="topbar-back" onclick="nav('s-chat')"><i class="ti ti-arrow-left" style="font-size:20px;color:#fff;" aria-hidden="true"></i></div><h1>Valorar intercambio</h1></div></div>
+  <div class="sbody" style="padding:16px;">
+    <div style="text-align:center;padding:20px 0 14px;">
+      <div style="font-size:48px;margin-bottom:10px;">🤝</div>
+      <p id="val-nom" style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--t);">¿Cómo fue con Martín?</p>
+      <p id="val-loc" style="font-size:12px;color:var(--t2);margin-top:3px;">Buenos Aires, Argentina</p>
+    </div>
+    <div class="star-pick" id="star-row" onclick="clickStar(event)">
+      <span data-s="1">☆</span><span data-s="2">☆</span><span data-s="3">☆</span><span data-s="4">☆</span><span data-s="5">☆</span>
+    </div>
+    <p class="sec-hd" style="margin-top:10px;">¿Qué tal fue la experiencia?</p>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;" id="val-chips">
+      <div style="border:1px solid var(--border);border-radius:10px;padding:10px 13px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2);" onclick="toggleValChip(this)"><i class="ti ti-check" style="font-size:14px;" aria-hidden="true"></i>Cumplió rápido</div>
+      <div style="border:1px solid var(--border);border-radius:10px;padding:10px 13px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2);" onclick="toggleValChip(this)"><i class="ti ti-check" style="font-size:14px;" aria-hidden="true"></i>Buen trato</div>
+      <div style="border:1px solid var(--border);border-radius:10px;padding:10px 13px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2);" onclick="toggleValChip(this)"><i class="ti ti-check" style="font-size:14px;" aria-hidden="true"></i>Muy amable</div>
+      <div style="border:1px solid var(--border);border-radius:10px;padding:10px 13px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2);" onclick="toggleValChip(this)"><i class="ti ti-clock" style="font-size:14px;" aria-hidden="true"></i>Tardó un poco</div>
+    </div>
+    <textarea style="height:64px;margin-bottom:14px;" placeholder="Comentario opcional..."></textarea>
+    <button class="btn btn-p" onclick="enviarValoracion()"><i class="ti ti-star" aria-hidden="true"></i>Enviar valoración</button>
+    <div style="background:var(--bg);border:1px dashed var(--border);border-radius:10px;padding:12px;text-align:center;margin-top:14px;"><p style="font-size:10px;color:var(--t3);">PUBLICIDAD INTERSTICIAL AdMob</p></div>
+  </div>
+</div>
+
+<!-- ========== GRACIAS VALORACION ========== -->
+<div class="screen" id="s-gracias">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;text-align:center;gap:16px;">
+    <div style="width:80px;height:80px;border-radius:50%;background:var(--gl);display:flex;align-items:center;justify-content:center;"><i class="ti ti-star" style="font-size:36px;color:var(--g);" aria-hidden="true"></i></div>
+    <h2 style="font-size:22px;font-weight:700;color:var(--t);">Gracias por tu valoración</h2>
+    <p style="font-size:14px;color:var(--t2);line-height:1.7;">Tu calificación ayuda a construir una comunidad de confianza. La figurita ya fue marcada en tu álbum.</p>
+    <div style="background:var(--gl);border-radius:var(--r);padding:14px 16px;width:100%;text-align:left;"><p style="font-size:13px;color:var(--gd);">La figurita fue agregada a tu álbum automáticamente.</p></div>
+    <button class="btn btn-p" onclick="nav('s-album')">Volver al álbum</button>
+  </div>
+</div>
+
+<!-- ========== PERFIL ========== -->
+<div class="screen" id="s-perfil">
+  <div style="background:var(--g);padding:52px 16px 20px;">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div id="perfil-av" class="av av-g" style="width:60px;height:60px;font-size:22px;background:rgba(255,255,255,.2);color:#fff;">TU</div>
+      <div style="flex:1;">
+        <h1 id="perfil-nom" style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#fff;">Tu perfil</h1>
+        <p id="perfil-loc" style="font-size:12px;color:rgba(255,255,255,.75);margin-top:2px;"></p>
+        <p id="perfil-stars" style="font-size:14px;margin-top:4px;color:var(--am);">★★★★★ <span style="font-size:12px;color:rgba(255,255,255,.65);">4.8 · 0 intercambios</span></p>
+      </div>
+      <i class="ti ti-settings" style="font-size:20px;color:rgba(255,255,255,.7);cursor:pointer;" aria-hidden="true"></i>
+    </div>
+  </div>
+  <div class="sbody" style="padding:16px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;">
+      <div style="background:var(--card);border-radius:var(--r);padding:12px 8px;text-align:center;border:1px solid var(--border);"><p id="pf-tengo" style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--g);">0</p><p style="font-size:11px;color:var(--t2);">Tengo</p></div>
+      <div style="background:var(--card);border-radius:var(--r);padding:12px 8px;text-align:center;border:1px solid var(--border);"><p id="pf-rep" style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--bm);">0</p><p style="font-size:11px;color:var(--t2);">Repetidas</p></div>
+      <div style="background:var(--card);border-radius:var(--r);padding:12px 8px;text-align:center;border:1px solid var(--border);"><p id="pf-falta" style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#633806;">690</p><p style="font-size:11px;color:var(--t2);">Faltan</p></div>
+    </div>
+    <div style="background:var(--gl);border-radius:var(--r);padding:13px;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><p style="font-size:13px;font-weight:500;color:var(--t);">Progreso del álbum</p><p id="pf-pct" style="font-size:13px;font-weight:500;color:var(--g);">0%</p></div>
+      <div class="prog"><div class="prog-f" id="pf-prog" style="width:0%"></div></div>
+    </div>
+    <p class="sec-hd">Historial de intercambios</p>
+    <div id="pf-historial"></div>
+    <div class="divider"></div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-o" style="flex:1;" onclick="toast('Enlace copiado al portapapeles')"><i class="ti ti-share" aria-hidden="true"></i>Compartir</button>
+      <button class="btn btn-danger" style="flex:1;" onclick="cerrarSesion()"><i class="ti ti-logout" aria-hidden="true"></i>Salir</button>
+    </div>
+  </div>
+  <div class="bnav">
+    <div class="bni" onclick="nav('s-album')"><i class="ti ti-layout-grid" aria-hidden="true"></i>Álbum</div>
+    <div class="bni" onclick="nav('s-buscar')"><i class="ti ti-arrows-left-right" aria-hidden="true"></i>Cambiar</div>
+    <div class="bni" onclick="nav('s-intercambios')"><i class="ti ti-bell" aria-hidden="true"></i>Ofertas</div>
+    <div class="bni" onclick="nav('s-chats')"><i class="ti ti-message-2" aria-hidden="true"></i>Chats</div>
+    <div class="bni on"><i class="ti ti-user" aria-hidden="true"></i>Perfil</div>
+  </div>
+</div>
+
+<!-- ========== REPORTE ========== -->
+<div class="screen" id="s-reporte">
+  <div class="topbar"><div class="topbar-inner"><div class="topbar-back" onclick="nav('s-chat')"><i class="ti ti-arrow-left" style="font-size:20px;color:#fff;" aria-hidden="true"></i></div><h1>Reportar usuario</h1></div></div>
+  <div class="sbody" style="padding:16px;">
+    <div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <div class="av av-g" style="width:44px;height:44px;font-size:16px;">MR</div>
+      <div><p style="font-size:15px;font-weight:500;color:var(--t);">Martín Rodríguez</p><p style="font-size:12px;color:var(--t2);">Buenos Aires · 4.9 estrellas</p></div>
+    </div>
+    <p class="sec-hd">¿Por qué reportás a este usuario?</p>
+    <div id="report-opts">
+      <div class="report-opt" onclick="selReport(this,'no_envio')"><i class="ti ti-package-off" style="font-size:20px;color:var(--t2);" aria-hidden="true"></i><div style="flex:1;"><p style="font-size:14px;color:var(--t);">No envió las figuritas</p><p style="font-size:12px;color:var(--t2);margin-top:2px;">Aceptó el intercambio y no cumplió</p></div><i class="ti ti-chevron-right" style="font-size:16px;color:var(--t2);" aria-hidden="true"></i></div>
+      <div class="report-opt" onclick="selReport(this,'figus_mal')"><i class="ti ti-photo-off" style="font-size:20px;color:var(--t2);" aria-hidden="true"></i><div style="flex:1;"><p style="font-size:14px;color:var(--t);">Figuritas en mal estado</p><p style="font-size:12px;color:var(--t2);margin-top:2px;">Llegaron dañadas o no eran las acordadas</p></div><i class="ti ti-chevron-right" style="font-size:16px;color:var(--t2);" aria-hidden="true"></i></div>
+      <div class="report-opt" onclick="selReport(this,'acoso')"><i class="ti ti-mood-angry" style="font-size:20px;color:var(--t2);" aria-hidden="true"></i><div style="flex:1;"><p style="font-size:14px;color:var(--t);">Comportamiento inapropiado</p><p style="font-size:12px;color:var(--t2);margin-top:2px;">Mensajes agresivos, spam o acoso</p></div><i class="ti ti-chevron-right" style="font-size:16px;color:var(--t2);" aria-hidden="true"></i></div>
+      <div class="report-opt" onclick="selReport(this,'fake')"><i class="ti ti-user-off" style="font-size:20px;color:var(--t2);" aria-hidden="true"></i><div style="flex:1;"><p style="font-size:14px;color:var(--t);">Perfil falso o sospechoso</p><p style="font-size:12px;color:var(--t2);margin-top:2px;">Cuenta creada para hacer trampa</p></div><i class="ti ti-chevron-right" style="font-size:16px;color:var(--t2);" aria-hidden="true"></i></div>
+      <div class="report-opt" onclick="selReport(this,'otro')"><i class="ti ti-dots" style="font-size:20px;color:var(--t2);" aria-hidden="true"></i><div style="flex:1;"><p style="font-size:14px;color:var(--t);">Otro motivo</p></div><i class="ti ti-chevron-right" style="font-size:16px;color:var(--t2);" aria-hidden="true"></i></div>
+    </div>
+    <div id="report-confirm" style="display:none;margin-top:12px;">
+      <div style="background:var(--rl);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;"><p id="report-titulo" style="font-size:13px;font-weight:500;color:var(--rm);margin-bottom:4px;"></p><p style="font-size:12px;color:var(--rm);">Tu reporte es anónimo. Lo revisamos en menos de 24 hs.</p></div>
+      <textarea style="height:60px;margin-bottom:12px;" placeholder="Detalles adicionales (opcional)..."></textarea>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button class="btn btn-danger" onclick="enviarReporte()">Enviar reporte</button>
+        <button class="btn btn-danger" onclick="bloquearUsuario()">Bloquear usuario</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end #app -->
+
+<div class="toast-wrap"><div class="toast" id="toast-el"></div></div>
+
+<script>
+// ===== DATA =====
+const GROUPS = [
+  {id:'A', name:'Grupo A — Sudamérica', ctrs:['ARG','MEX','BRA']},
+  {id:'B', name:'Grupo B — Europa',     ctrs:['ESP','FRA','ALE']},
+  {id:'C', name:'Grupo C — Asia/África', ctrs:['JPN','MAR','KOR']},
+  {id:'D', name:'Grupo D — CONCACAF',   ctrs:['USA','CAN','HON']},
+  {id:'ESP', name:'Especiales — Brillantes', ctrs:['BRI']},
+];
+const PLAYERS = {
+  ARG:['Messi','Di María','De Paul','Álvarez','Mac Allister','Otamendi','Molina','Acuña','Tagliafico','Romero'],
+  MEX:['Lozano','Jiménez','Guardado','Herrera','Ochoa','Álvarez','Moreno','Pineda','Antuna','Vega'],
+  BRA:['Vinicius','Rodrygo','Casemiro','Thiago S.','Alisson','Militão','Raphinha','Paquetá','Endrick','Gerson'],
+  ESP:['Pedri','Gavi','Morata','Yamal','Rodri','Unai S.','Carvajal','Alba','Asensio','Torres'],
+  FRA:['Mbappé','Griezmann','Giroud','Camavinga','Tchouaméni','Lloris','Pavard','Hernández','Saliba','Rabiot'],
+  ALE:['Müller','Kane','Gnabry','Kimmich','Gündogan','Neuer','Rüdiger','Wirtz','Sané','Havertz'],
+  JPN:['Minamino','Kubo','Doan','Tomiyasu','Endo','Gonda','Yoshida','Kamada','Mitoma','Tanaka'],
+  MAR:['Hakimi','Ziyech','En-Nesyri','Amrabat','Aguerd','Bono','Mazraoui','Ounahi','Sabiri','Boufal'],
+  KOR:['Son','Lee JH','Hwang','Kwon','Kim MS','Kim SG','Jung','Cho','Lee KJ','Na'],
+  USA:['Pulisic','Reyna','McKennie','Adams','Turner','Dest','Musah','Sargent','Weah','Aaronson'],
+  CAN:['Davies','David','Osorio','Buchanan','Larin','Johnston','Adekugbe','Hoilett','Eustáquio','Miller'],
+  HON:['Bengtson','Arriaga','Quioto','Obinna','López','García','Espinoza','Peña','Rodas','Mejía'],
+  BRI:['Trofeo FIFA','Escudo MX','Escudo ARG','Mascota 2026','Estadio NYC','Estadio LA','Estadio MEX','Estadio MIA','Estadio DAL','Escudo BRA'],
+};
+const FLAGS = {ARG:'🇦🇷',MEX:'🇲🇽',BRA:'🇧🇷',ESP:'🇪🇸',FRA:'🇫🇷',ALE:'🇩🇪',JPN:'🇯🇵',MAR:'🇲🇦',KOR:'🇰🇷',USA:'🇺🇸',CAN:'🇨🇦',HON:'🇭🇳',BRI:'⭐'};
+const SAMPLE_USERS = [
+  {id:1,ini:'MR',cls:'av-g',nom:'Martín Rodríguez',loc:'Buenos Aires, Argentina',stars:5,compat:98,ofrece:'#9,#15 ARG',busca:'#7 MEX',msgs:['Hola! Confirmo que tengo la figuita. ¿Cómo hacemos el intercambio?','Yo mando primero si querés. Dame tu dirección 📬','Perfecto, usemos Mercado Envíos que sale más barato!']},
+  {id:2,ini:'CL',cls:'av-b',nom:'Carlos López',loc:'Ciudad de México, México',stars:4,compat:85,ofrece:'#3 MEX',busca:'#22 ARG',msgs:['Buenas! Tengo varias repetidas de México disponibles','Si querés te puedo mandar foto de las que tengo']},
+  {id:3,ini:'SP',cls:'av-a',nom:'Sofía Pereira',loc:'São Paulo, Brasil',stars:5,compat:72,ofrece:'#42 BRA',busca:'cualquier falta',msgs:['Hola! Te quiero regalar la #42 Brasil, la tengo de más']},
+  {id:4,ini:'JG',cls:'av-g',nom:'Juan González',loc:'Bogotá, Colombia',stars:5,compat:65,ofrece:'#12 COL',busca:'#4 ARG',msgs:['Hola desde Colombia! Tengo varias para intercambiar']},
+];
+
+// ===== STATE =====
+let stickerStates = {};
+let currentGrpFilter = 'all';
+let currentEstFilter = 'all';
+let currentPais = null;
+let currentSticker = null;
+let ofertaStep = 0;
+let ofertaTarget = null;
+let selectedMissing = [];
+let tipoOferta = 'int';
+let chatMsgs = [];
+let currentChat = null;
+let intTab = 0;
+let permisos = {notif:true, loc:false, pub:true, auto:true};
+let perfil = {};
+let historial = [];
+let metodoCurrent = 'rapido';
+
+// Build sticker data
+const STICKERS = [];
+let num = 1;
+GROUPS.forEach(g => {
+  g.ctrs.forEach(c => {
+    const players = PLAYERS[c] || [];
+    for(let i=0; i<10; i++){
+      STICKERS.push({num, c, g:g.id, player: players[i]||'Jugador '+(i+1)});
+      num++;
+    }
+  });
+});
+
+// ===== STORAGE =====
+function save(){
+  try{ localStorage.setItem('f26_states', JSON.stringify(stickerStates)); localStorage.setItem('f26_perfil', JSON.stringify(perfil)); localStorage.setItem('f26_historial', JSON.stringify(historial)); }catch(e){}
+}
+function load(){
+  try{
+    const s=localStorage.getItem('f26_states'); if(s) stickerStates=JSON.parse(s);
+    const p=localStorage.getItem('f26_perfil'); if(p) perfil=JSON.parse(p);
+    const h=localStorage.getItem('f26_historial'); if(h) historial=JSON.parse(h);
+  }catch(e){}
+}
+
+// ===== NAVIGATION =====
+function nav(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if(el){ el.classList.add('active'); const sb=el.querySelector('.sbody'); if(sb) sb.scrollTop=0; }
+  if(id==='s-album') renderAlbum();
+  if(id==='s-buscar') renderBuscar(null);
+  if(id==='s-intercambios') renderIntercambios();
+  if(id==='s-chats') renderChats();
+  if(id==='s-perfil') renderPerfil();
+  if(id==='s-ob-paises') renderPaisesGrid();
+  if(id==='s-ob-permisos') renderPermisos();
+}
+
+// ===== TOAST =====
+function toast(msg){
+  const el=document.getElementById('toast-el');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+// ===== ONBOARDING =====
+function checkOnb(){
+  const n=document.getElementById('ob-nombre');
+  const p=document.getElementById('ob-pais');
+  const btn=document.getElementById('btn-ob-next');
+  const ok = n.value.trim().length>1 && p.value;
+  btn.style.opacity=ok?'1':'0.4';
+  btn.style.pointerEvents=ok?'auto':'none';
+}
+function guardarPerfil(){
+  perfil.nombre = document.getElementById('ob-nombre').value.trim();
+  perfil.pais = document.getElementById('ob-pais').value;
+  perfil.ciudad = document.getElementById('ob-ciudad').value.trim();
+  save();
+  nav('s-ob-album');
+}
+function selMetodo(m){
+  metodoCurrent = m;
+  ['rapido','manual'].forEach(x=>{
+    const el=document.getElementById('met-'+x);
+    if(el){ el.style.border='1px solid var(--border)'; el.style.background='var(--card)'; }
+  });
+  const sel=document.getElementById('met-'+m);
+  if(sel){ sel.style.border='2px solid var(--g)'; sel.style.background='var(--gl)'; }
+  const btn=document.getElementById('btn-ob-album');
+  const labels={rapido:'Continuar con marcado rápido',manual:'Continuar ingresando números'};
+  if(btn) btn.textContent=labels[m]||btn.textContent;
+  document.getElementById('manual-area').style.display=m==='manual'?'block':'none';
+}
+function goAlbumSetup(){
+  if(metodoCurrent==='manual'){
+    const t=document.getElementById('inp-tengo');
+    const r=document.getElementById('inp-rep');
+    if(t){ t.value.split(/[\s,]+/).filter(Boolean).map(Number).forEach(n=>{if(n>=1&&n<=690)stickerStates[n]='h';}); }
+    if(r){ r.value.split(/[\s,]+/).filter(Boolean).map(Number).forEach(n=>{if(n>=1&&n<=690)stickerStates[n]='r';}); }
+    save(); nav('s-ob-permisos');
+  } else {
+    nav('s-ob-paises');
+  }
+}
+function renderPaisesGrid(){
+  const g=document.getElementById('paises-grid');
+  if(!g) return;
+  const allCtrs=['ARG','MEX','BRA','ESP','FRA','ALE','JPN','MAR','KOR','USA','CAN','HON'];
+  g.innerHTML=allCtrs.map(c=>{
+    const base = STICKERS.find(s=>s.c===c);
+    const baseNum = base?base.num:1;
+    let done=0;
+    for(let i=0;i<10;i++){ const st=stickerStates[baseNum+i]; if(st==='h'||st==='r') done++; }
+    const pct=Math.round((done/10)*100);
+    return `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px;cursor:pointer;${done===10?'border-color:var(--gc);background:var(--gl);':''}" onclick="abrirPais('${c}')">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <span style="font-size:24px;">${FLAGS[c]||'🏳️'}</span>
+        <div style="flex:1;"><p style="font-size:13px;font-weight:500;color:var(--t);">${c}</p><p style="font-size:11px;color:var(--t2);">${done}/10</p></div>
+        ${done===10?'<i class="ti ti-circle-check" style="font-size:16px;color:var(--g);" aria-hidden="true"></i>':''}
+      </div>
+      <div class="prog"><div class="prog-f" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+  const total = Object.keys(stickerStates).length;
+  const el=document.getElementById('pais-prog-txt');
+  if(el) el.textContent=total+' / 690 figuritas marcadas';
+  const bar=document.getElementById('pais-prog-bar');
+  if(bar) bar.style.width=Math.round((total/690)*100)+'%';
+}
+function abrirPais(c){
+  currentPais = c;
+  const p = STICKERS.find(s=>s.c===c);
+  if(!p) return;
+  document.getElementById('stk-title').textContent=(FLAGS[c]||'')+' '+c;
+  renderStkMarcado(c, p.num);
+  nav('s-ob-stickers');
+}
+function renderStkMarcado(c, base){
+  const g=document.getElementById('ob-stk-grid');
+  if(!g) return;
+  const stks = STICKERS.filter(s=>s.c===c);
+  g.innerHTML = stks.map(s=>{
+    const st=stickerStates[s.num]||'';
+    return `<div class="stk ${st}" data-num="${s.num}" onclick="cycleStkMarcado(${s.num})">
+      <div class="sn">${s.num}</div><div class="sc">${c}</div>
+      ${st==='r'?'<div class="rx">×2</div>':''}
+    </div>`;
+  }).join('');
+  let done=0;
+  stks.forEach(s=>{ if(stickerStates[s.num]==='h'||stickerStates[s.num]==='r') done++; });
+  const cnt=document.getElementById('stk-count');
+  if(cnt) cnt.textContent=done+'/'+stks.length;
+}
+function cycleStkMarcado(num){
+  const cur=stickerStates[num]||'';
+  const next=cur===''?'h':cur==='h'?'r':'';
+  if(next==='') delete stickerStates[num]; else stickerStates[num]=next;
+  save();
+  if(currentPais){ const p=STICKERS.find(s=>s.c===currentPais); if(p) renderStkMarcado(currentPais,p.num); }
+}
+function marcarTodas(st){
+  if(!currentPais) return;
+  const stks=STICKERS.filter(s=>s.c===currentPais);
+  stks.forEach(s=>{ if(st==='') delete stickerStates[s.num]; else stickerStates[s.num]=st; });
+  save();
+  const p=STICKERS.find(s=>s.c===currentPais);
+  if(p) renderStkMarcado(currentPais,p.num);
+  toast(st==='h'?'Todas marcadas como: la tengo':'Reseteadas');
+}
+function guardarPais(){
+  const c=currentPais;
+  const stks=STICKERS.filter(s=>s.c===c);
+  let h=0,r=0;
+  stks.forEach(s=>{ if(stickerStates[s.num]==='h')h++; else if(stickerStates[s.num]==='r')r++; });
+  toast((FLAGS[c]||c)+' guardado: '+h+' tengo, '+r+' repetidas');
+  nav('s-ob-paises');
+}
+function renderPermisos(){
+  const perms=[
+    {id:'notif',icon:'ti-bell',bg:var_('--gl'),ic:var_('--g'),tit:'Notificaciones push',sub:'Ofertas, matches y mensajes nuevos',rec:'Muy recomendado'},
+    {id:'loc',icon:'ti-map-pin',bg:var_('--bl'),ic:var_('--bm'),tit:'Ubicación aproximada',sub:'Para mostrar usuarios cercanos primero',rec:''},
+    {id:'pub',icon:'ti-eye',bg:var_('--al'),ic:'#633806',tit:'Perfil público',sub:'Otros pueden encontrarte y ofrecerte figus',rec:''},
+    {id:'auto',icon:'ti-robot',bg:'var(--bg)',ic:'var(--t2)',tit:'Publicación automática',sub:'Tus repetidas se listan solas para intercambio',rec:''},
+  ];
+  document.getElementById('permisos-list').innerHTML = perms.map(p=>`
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:13px 14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;">
+      <div style="width:42px;height:42px;border-radius:12px;background:${p.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="ti ${p.icon}" style="font-size:20px;color:${p.ic};" aria-hidden="true"></i></div>
+      <div style="flex:1;"><p style="font-size:14px;font-weight:500;color:var(--t);">${p.tit}</p><p style="font-size:12px;color:var(--t2);margin-top:2px;">${p.sub}</p>${p.rec?'<p style="font-size:11px;color:var(--gm);margin-top:2px;">'+p.rec+'</p>':''}</div>
+      <div class="toggle${permisos[p.id]?'':' off'}" onclick="togglePerm('${p.id}',this)"><div class="toggle-k"></div></div>
+    </div>`).join('');
+}
+function var_(v){ return v; }
+function togglePerm(id, el){
+  permisos[id]=!permisos[id];
+  el.classList.toggle('off');
+}
+function finalizarOnboarding(){
+  perfil.setup=true; save(); nav('s-album');
+}
+
+// ===== ALBUM =====
+let grpCollapsed = {};
+function renderAlbum(){
+  updateStats();
+  const body=document.getElementById('album-body');
+  if(!body) return;
+  const filtered = STICKERS.filter(s=>{
+    const stOk = currentEstFilter==='all' || (stickerStates[s.num]||'n')===currentEstFilter || (currentEstFilter==='n' && !stickerStates[s.num]);
+    const gOk = currentGrpFilter==='all' || s.g===currentGrpFilter;
+    return stOk && gOk;
+  });
+  const groups = currentGrpFilter==='all' ? GROUPS : GROUPS.filter(g=>g.id===currentGrpFilter);
+  let html = '';
+  groups.forEach(g=>{
+    const gs = filtered.filter(s=>s.g===g.id);
+    if(!gs.length) return;
+    const have = STICKERS.filter(s=>s.g===g.id && (stickerStates[s.num]==='h'||stickerStates[s.num]==='r')).length;
+    const total = STICKERS.filter(s=>s.g===g.id).length;
+    const pct = Math.round((have/total)*100);
+    const coll = grpCollapsed[g.id];
+    html += `<div>
+      <div class="grp-hd" onclick="toggleGrp('${g.id}')">
+        <div><p class="grp-hd-name">${g.name}</p><p style="font-size:11px;color:var(--t2);margin-top:2px;">${gs.length} mostradas · ${pct}% completo</p></div>
+        <i class="ti ti-chevron-${coll?'right':'down'}" id="chev-${g.id}" style="font-size:16px;color:var(--t2);" aria-hidden="true"></i>
+      </div>
+      <div id="gg-${g.id}" style="padding:12px 14px;${coll?'display:none':''}">
+        <div class="stk-grid">${gs.map(s=>{
+          const st=stickerStates[s.num]||'';
+          return `<div class="stk ${st}" onclick="openSticker(${s.num})">
+            <div class="sn">${s.num}</div><div class="sc">${s.c}</div>
+            ${st==='r'?'<div class="rx">×2</div>':''}
+          </div>`;
+        }).join('')}</div>
+      </div>
+    </div>`;
+  });
+  if(!html) html='<div style="text-align:center;padding:40px 20px;color:var(--t2);"><i class="ti ti-mood-empty" style="font-size:40px;display:block;margin-bottom:10px;" aria-hidden="true"></i><p style="font-size:14px;">No hay figuritas con ese filtro</p></div>';
+  body.innerHTML = html;
+  // render grupo chips
+  const gc=document.getElementById('grupo-chips');
+  if(gc){
+    gc.innerHTML='<div class="chip'+(currentGrpFilter==='all'?' on':'')+'" onclick="setFiltroGrupo(this,\'all\')">Todos</div>'+
+      GROUPS.map(g=>'<div class="chip'+(currentGrpFilter===g.id?' on':'')+'" onclick="setFiltroGrupo(this,\''+g.id+'\')">Grupo '+g.id+'</div>').join('');
+  }
+}
+function toggleGrp(id){
+  grpCollapsed[id]=!grpCollapsed[id];
+  const grid=document.getElementById('gg-'+id);
+  const chev=document.getElementById('chev-'+id);
+  if(grid) grid.style.display=grpCollapsed[id]?'none':'block';
+  if(chev){ chev.className='ti ti-chevron-'+(grpCollapsed[id]?'right':'down'); }
+}
+function setFiltroEstado(el,f){
+  document.querySelectorAll('#estado-chips .chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  currentEstFilter=f;
+  renderAlbum();
+}
+function setFiltroGrupo(el,g){
+  document.querySelectorAll('#grupo-chips .chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  currentGrpFilter=g;
+  renderAlbum();
+}
+function updateStats(){
+  const tengo=Object.values(stickerStates).filter(v=>v==='h').length;
+  const rep=Object.values(stickerStates).filter(v=>v==='r').length;
+  const total=tengo+rep;
+  const pct=Math.round((total/690)*100);
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  set('alb-prog-num',total);set('alb-rep-num',rep);set('alb-pct',pct+'% completado');
+  const pb=document.getElementById('alb-prog-bar');if(pb)pb.style.width=pct+'%';
+  set('pf-tengo',tengo);set('pf-rep',rep);set('pf-falta',690-total);set('pf-pct',pct+'%');
+  const pp=document.getElementById('pf-prog');if(pp)pp.style.width=pct+'%';
+}
+
+// ===== STICKER DETAIL =====
+function openSticker(num){
+  currentSticker=num;
+  const s=STICKERS.find(x=>x.num===num);
+  if(!s) return;
+  const st=stickerStates[num]||'';
+  document.getElementById('stk-det-title').textContent='#'+num+' '+s.c;
+  document.getElementById('stk-det-num').textContent='#'+num;
+  document.getElementById('stk-det-ctry').textContent=s.c;
+  document.getElementById('stk-det-player').textContent=s.player;
+  document.getElementById('stk-det-group').textContent='Grupo '+s.g+' · '+s.c;
+  const card=document.getElementById('stk-det-card');
+  const mc={h:'ms-g',r:'ms-b',n:'ms-a','':'ms-n'};
+  const tc={h:'var(--gd)',r:'var(--bd2)',n:'#633806','':'var(--t2)'};
+  card.className='mstk '+(mc[st]||'ms-n');
+  card.style.width='90px';card.style.height='126px';
+  document.getElementById('stk-det-num').style.color=tc[st]||'var(--t2)';
+  document.getElementById('stk-det-ctry').style.color=tc[st]||'var(--t2)';
+  const labels={h:'Tengo esta figurita',r:'Repetida — tengo ×2','':'Me falta esta figurita'};
+  const pillCls={h:'pg',r:'pb','':'pa'};
+  document.getElementById('stk-det-pill').innerHTML=`<span class="pill ${pillCls[st]||'pa'}">${labels[st]||labels['']}</span>`;
+  document.getElementById('stk-det-rep').textContent=st==='r'?'Tenés ×2 — podés ofrecer 1 en intercambio':'';
+  updateStateButtons(st);
+  renderStickerActions(st);
+  nav('s-sticker');
+}
+function updateStateButtons(st){
+  ['h','r','n'].forEach(x=>{
+    const b=document.getElementById('btn-'+x);
+    if(b) b.style.opacity=x===st?'1':'0.45';
+  });
+  if(st===''){ const b=document.getElementById('btn-n'); if(b) b.style.opacity='1'; }
+}
+function setStickerState(st){
+  if(!currentSticker) return;
+  stickerStates[currentSticker]=st;
+  save(); toast(st==='h'?'Marcada: la tengo':st==='r'?'Marcada: repetida':'Marcada: me falta');
+  openSticker(currentSticker);
+}
+function renderStickerActions(st){
+  const el=document.getElementById('stk-actions');
+  if(!el) return;
+  if(st==='r'){
+    el.innerHTML=`<div class="divider"></div>
+    <p class="sec-hd">Tenés repetidas — ¿qué hacés?</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+      <div style="background:var(--gl);border:1px solid var(--gc);border-radius:var(--r);padding:14px;cursor:pointer;text-align:center;" onclick="iniciarOferta(${currentSticker})">
+        <i class="ti ti-arrows-left-right" style="font-size:22px;color:var(--g);display:block;margin-bottom:6px;" aria-hidden="true"></i>
+        <p style="font-size:13px;font-weight:500;color:var(--gd);">Intercambiar</p>
+        <p style="font-size:11px;color:var(--gd);margin-top:2px;">Buscá quién la necesita</p>
+      </div>
+      <div style="background:var(--al);border:1px solid var(--ac);border-radius:var(--r);padding:14px;cursor:pointer;text-align:center;" onclick="iniciarRegalo(${currentSticker})">
+        <i class="ti ti-gift" style="font-size:22px;color:#633806;display:block;margin-bottom:6px;" aria-hidden="true"></i>
+        <p style="font-size:13px;font-weight:500;color:#633806;">Regalar</p>
+        <p style="font-size:11px;color:#633806;margin-top:2px;">Mandala gratis</p>
+      </div>
+    </div>
+    <div style="background:var(--bl);border:1px solid var(--bc);border-radius:var(--r);padding:11px 13px;display:flex;align-items:center;gap:10px;">
+      <i class="ti ti-robot" style="font-size:20px;color:var(--bm);flex-shrink:0;" aria-hidden="true"></i>
+      <div style="flex:1;"><p style="font-size:13px;font-weight:500;color:var(--bd2);">Publicación automática activa</p><p style="font-size:11px;color:var(--bd2);margin-top:1px;">Notificamos usuarios que buscan esta figurita</p></div>
+      <div class="toggle" onclick="toast('Publicación automática desactivada');this.classList.toggle('off')"><div class="toggle-k"></div></div>
+    </div>`;
+  } else if(st===''||!stickerStates[currentSticker]){
+    el.innerHTML=`<div class="divider"></div>
+    <p class="sec-hd">Te falta — ¿qué hacés?</p>
+    <div style="background:var(--al);border:1px solid var(--ac);border-radius:var(--r);padding:13px;cursor:pointer;display:flex;align-items:center;gap:12px;margin-bottom:10px;" onclick="buscarFigurita(${currentSticker})">
+      <i class="ti ti-search" style="font-size:20px;color:#633806;flex-shrink:0;" aria-hidden="true"></i>
+      <div style="flex:1;"><p style="font-size:13px;font-weight:500;color:#633806;">Buscar quién la tiene</p><p style="font-size:11px;color:#633806;margin-top:2px;">Ver usuarios con esta figurita disponible</p></div>
+      <i class="ti ti-chevron-right" style="font-size:16px;color:#633806;" aria-hidden="true"></i>
+    </div>
+    <div style="background:var(--bl);border:1px solid var(--bc);border-radius:var(--r);padding:11px 13px;display:flex;align-items:center;gap:10px;">
+      <i class="ti ti-bell" style="font-size:20px;color:var(--bm);flex-shrink:0;" aria-hidden="true"></i>
+      <div style="flex:1;"><p style="font-size:13px;font-weight:500;color:var(--bd2);">Alerta automática activada</p><p style="font-size:11px;color:var(--bd2);margin-top:1px;">Te avisamos cuando alguien la tenga</p></div>
+      <div class="toggle" onclick="toast('Alerta desactivada');this.classList.toggle('off')"><div class="toggle-k"></div></div>
+    </div>`;
+  } else { el.innerHTML=''; }
+}
+
+// ===== BUSCAR =====
+function renderBuscar(filter){
+  const list=document.getElementById('buscar-list');
+  if(!list) return;
+  const data=filter?SAMPLE_USERS.filter(u=>u.nom.toLowerCase().includes(filter.toLowerCase())||u.loc.toLowerCase().includes(filter.toLowerCase())):SAMPLE_USERS;
+  list.innerHTML=data.map(u=>`
+    <div class="urow">
+      <div class="av ${u.cls}" style="width:44px;height:44px;font-size:15px;">${u.ini}</div>
+      <div style="flex:1;">
+        <p class="uname">${u.nom} <span class="stars">${'★'.repeat(u.stars)}</span></p>
+        <p class="umeta"><i class="ti ti-map-pin" style="font-size:11px;" aria-hidden="true"></i> ${u.loc}</p>
+        <div style="display:flex;gap:6px;margin-top:5px;flex-wrap:wrap;">
+          <span class="pill pg" style="font-size:10px;">Ofrece: ${u.ofrece}</span>
+          <span class="pill pa" style="font-size:10px;">Busca: ${u.busca}</span>
+        </div>
+        <div class="compat" style="width:80px;margin-top:6px;"><div class="compat-f" style="width:${u.compat}%"></div></div>
+        <p style="font-size:10px;color:var(--gm);margin-top:2px;">${u.compat}% compatible</p>
+      </div>
+      <button class="btn btn-sm btn-p" onclick="abrirOferta(${u.id})">Ofertar</button>
+    </div>`).join('');
+}
+function filtrarBuscar(v){
+  document.getElementById('buscar-title').textContent=v?`Resultados para "${v}"`:'Usuarios que tienen figus disponibles';
+  renderBuscar(v);
+}
+function filtrarBuscarCtry(c){
+  document.getElementById('buscar-title').textContent='Usuarios con figus de '+c;
+  renderBuscar(c);
+}
+function buscarFigurita(num){
+  nav('s-buscar');
+  const s=STICKERS.find(x=>x.num===num);
+  if(s){ document.getElementById('buscar-title').textContent='Usuarios que tienen la #'+num+' '+s.c; }
+  renderBuscar(null);
+}
+
+// ===== OFERTA FLOW =====
+function iniciarOferta(num){ ofertaTarget={tipo:'from_sticker',num}; abrirOferta(1); }
+function iniciarRegalo(num){
+  ofertaTarget={tipo:'regalo',num};
+  toast('Buscando usuarios que necesitan esta figurita...');
+  setTimeout(()=>nav('s-buscar'),800);
+}
+function abrirOferta(userId){
+  ofertaStep=0;
+  if(!ofertaTarget) ofertaTarget={tipo:'normal',userId};
+  renderOfertaPaso();
+  nav('s-oferta');
+}
+function renderOfertaPaso(){
+  const steps=document.getElementById('oferta-steps');
+  const body=document.getElementById('oferta-body');
+  if(!steps||!body) return;
+  steps.innerHTML=[0,1,2].map(i=>`<div class="sdot${i===ofertaStep?' on':i<ofertaStep?' done':''}"></div>`).join('');
+  const u=SAMPLE_USERS[0];
+  if(ofertaStep===0){
+    document.getElementById('oferta-title').textContent='Nueva oferta';
+    const missing=STICKERS.filter(s=>!stickerStates[s.num]||stickerStates[s.num]==='').slice(0,12);
+    const repeats=STICKERS.filter(s=>stickerStates[s.num]==='r').slice(0,8);
+    body.innerHTML=`
+      <div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <div class="av ${u.cls}" style="width:44px;height:44px;font-size:16px;">${u.ini}</div>
+        <div><p style="font-size:15px;font-weight:500;color:var(--t);">${u.nom}</p><p style="font-size:12px;color:var(--t2);margin-top:2px;"><i class="ti ti-map-pin" style="font-size:11px;" aria-hidden="true"></i> ${u.loc}</p><p class="stars" style="font-size:13px;margin-top:3px;">${'★'.repeat(u.stars)}</p></div>
+      </div>
+      <div style="background:var(--al);border:1px solid var(--ac);border-radius:var(--r);padding:12px 13px;margin-bottom:14px;">
+        <p style="font-size:12px;color:#633806;margin-bottom:6px;">Él tiene · <span style="color:var(--gd);">tú necesitás</span></p>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div class="mstk ms-a"><p class="mn" style="color:#633806;">#7</p><p class="mc" style="color:#633806;">MEX</p></div>
+          <p style="font-size:13px;color:var(--t);">Figurita #7 México<br><span style="font-size:11px;color:var(--t2);">Hirving Lozano</span></p>
+        </div>
+      </div>
+      <p class="sec-hd">Seleccioná qué ofrecés a cambio</p>
+      <p style="font-size:12px;color:var(--t2);margin-bottom:10px;">Podés ofrecer varias repetidas por una sola.</p>
+      ${repeats.length?`<div class="stk-grid" style="margin-bottom:14px;">${repeats.map(s=>`<div class="stk r sel-toggle" onclick="this.classList.toggle('sel')" data-n="${s.num}"><div class="sn">${s.num}</div><div class="sc">${s.c}</div><div class="rx">×2</div></div>`).join('')}</div>`:'<p style="font-size:12px;color:var(--t2);margin-bottom:14px;">No tenés repetidas aún. Marcá tu álbum primero.</p>'}
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+        <input type="checkbox" id="chk-regalo" style="width:18px;height:18px;cursor:pointer;" onchange="document.getElementById('btn-oferta-next').textContent=this.checked?'Enviar regalo':'Continuar'">
+        <label for="chk-regalo" style="font-size:13px;color:var(--t);cursor:pointer;">Enviar como <strong>regalo</strong> — sin pedir nada a cambio</label>
+      </div>
+      <button class="btn btn-p" id="btn-oferta-next" onclick="nextOfertaPaso()">Continuar</button>`;
+  } else if(ofertaStep===1){
+    document.getElementById('oferta-title').textContent='Elegir destinatario';
+    body.innerHTML=`
+      <p class="sec-hd" style="margin-bottom:4px;">Usuarios que necesitan tu figurita</p>
+      <p style="font-size:12px;color:var(--t2);margin-bottom:14px;">Ordenados por compatibilidad</p>
+      ${SAMPLE_USERS.map((u,i)=>`
+      <div class="urow" style="cursor:pointer;" onclick="selectDest(${i})">
+        <div class="av ${u.cls}" style="width:44px;height:44px;font-size:15px;">${u.ini}</div>
+        <div style="flex:1;">
+          <p class="uname">${u.nom} <span class="stars">${'★'.repeat(u.stars)}</span></p>
+          <p class="umeta"><i class="ti ti-map-pin" style="font-size:11px;" aria-hidden="true"></i> ${u.loc}</p>
+          <div class="compat" style="width:80px;margin-top:5px;"><div class="compat-f" style="width:${u.compat}%"></div></div>
+          <p style="font-size:10px;color:var(--gm);margin-top:2px;">${u.compat}% compatible</p>
+        </div>
+        <button class="btn btn-sm btn-p">Elegir</button>
+      </div>`).join('')}`;
+  } else if(ofertaStep===2){
+    const dest = SAMPLE_USERS[ofertaTarget.destIdx||0];
+    document.getElementById('oferta-title').textContent='Confirmar oferta';
+    body.innerHTML=`
+      <div style="text-align:center;margin-bottom:20px;">
+        <div class="av ${dest.cls}" style="width:56px;height:56px;font-size:20px;margin:0 auto 8px;">${dest.ini}</div>
+        <p style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--t);">${dest.nom}</p>
+        <p style="font-size:12px;color:var(--t2);margin-top:3px;">${dest.loc}</p>
+        <p class="stars" style="margin-top:5px;">${'★'.repeat(dest.stars)}</p>
+      </div>
+      <div style="background:var(--bg);border-radius:var(--r);padding:14px;margin-bottom:14px;text-align:center;">
+        <p style="font-size:12px;color:var(--t2);margin-bottom:10px;">Resumen del intercambio</p>
+        <div style="display:flex;align-items:center;justify-content:center;gap:16px;">
+          <div style="text-align:center;"><div class="mstk ms-b" style="margin:0 auto 4px;"><p class="mn" style="color:var(--bd2);">#9</p><p class="mc" style="color:var(--bd2);">ARG</p></div><p style="font-size:11px;color:var(--t2);">Vos dás</p></div>
+          <span style="font-size:24px;color:var(--t2);">⇄</span>
+          <div style="text-align:center;"><div class="mstk ms-a" style="margin:0 auto 4px;"><p class="mn" style="color:#633806;">#7</p><p class="mc" style="color:#633806;">MEX</p></div><p style="font-size:11px;color:var(--t2);">Recibís</p></div>
+        </div>
+      </div>
+      <div style="background:var(--gl);border-radius:var(--r);padding:12px 13px;margin-bottom:16px;display:flex;gap:8px;align-items:flex-start;">
+        <i class="ti ti-info-circle" style="font-size:15px;color:var(--g);flex-shrink:0;margin-top:1px;" aria-hidden="true"></i>
+        <p style="font-size:12px;color:var(--gd);line-height:1.6;">Cuando ${dest.nom.split(' ')[0]} acepte, se genera el match y se abre el chat para coordinar el envío físico.</p>
+      </div>
+      <button class="btn btn-p" style="margin-bottom:10px;" onclick="enviarOfertaFinal()"><i class="ti ti-send" aria-hidden="true"></i>Enviar oferta</button>
+      <button class="btn btn-gr" style="width:100%;" onclick="ofertaStep=1;renderOfertaPaso()">Elegir otro usuario</button>`;
+  }
+}
+function nextOfertaPaso(){ ofertaStep++; renderOfertaPaso(); }
+function selectDest(i){ ofertaTarget.destIdx=i; ofertaStep=2; renderOfertaPaso(); }
+function enviarOfertaFinal(){
+  const dest=SAMPLE_USERS[ofertaTarget&&ofertaTarget.destIdx!=null?ofertaTarget.destIdx:0];
+  toast('Oferta enviada a '+dest.nom.split(' ')[0]);
+  nav('s-intercambios');
+}
+
+// ===== INTERCAMBIOS =====
+const OFERTAS_DEMO=[
+  {id:1,userIdx:0,tipo:'int',ofrece:[{n:3,c:'ARG'},{n:18,c:'ARG'}],por:{n:7,c:'MEX'},tiempo:'2 horas',estado:'pendiente'},
+  {id:2,userIdx:2,tipo:'regalo',ofrece:[{n:42,c:'BRA'}],por:null,tiempo:'5 horas',estado:'pendiente'},
+  {id:3,userIdx:3,tipo:'int',ofrece:[{n:12,c:'COL'}],por:{n:4,c:'ARG'},tiempo:'1 día',estado:'pendiente'},
+];
+let ofertasEstados={1:'pendiente',2:'pendiente',3:'pendiente'};
+let matchActivo=true;
+function renderIntercambios(){
+  const body=document.getElementById('int-body');
+  if(!body) return;
+  const pendientes=OFERTAS_DEMO.filter(o=>ofertasEstados[o.id]==='pendiente');
+  const badge=document.getElementById('int-badge');
+  if(badge){ badge.textContent=pendientes.length+' nuevas'; badge.style.display=pendientes.length?'inline-flex':'none'; }
+  let html='';
+  if(matchActivo && intTab===0){
+    html+=`<div class="match-bar">
+      <span style="font-size:24px;">🤝</span>
+      <div style="flex:1;"><p style="font-size:13px;font-weight:500;color:#633806;">Match con Carlos López</p><p style="font-size:11px;color:#633806;margin-top:2px;">Ambos aceptaron · Coordiná el envío</p></div>
+      <button class="btn btn-sm btn-p" onclick="abrirChat(1)">Chat</button>
+    </div>`;
+  }
+  if(intTab===0){
+    if(!pendientes.length) html+='<div style="text-align:center;padding:40px 20px;color:var(--t2);"><i class="ti ti-inbox" style="font-size:40px;display:block;margin-bottom:10px;" aria-hidden="true"></i><p>No tenés ofertas nuevas</p></div>';
+    else html+=pendientes.map(o=>renderOfertaCard(o)).join('');
+  } else if(intTab===1){
+    html+=`<div style="text-align:center;padding:40px 20px;color:var(--t2);"><i class="ti ti-send" style="font-size:40px;display:block;margin-bottom:10px;" aria-hidden="true"></i><p>Aquí aparecen las ofertas que enviaste</p></div>`;
+  } else {
+    html+=matchActivo?`<div class="card" style="text-align:center;padding:20px;">
+      <span style="font-size:32px;display:block;margin-bottom:8px;">🤝</span>
+      <p style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--t);margin-bottom:4px;">Match con Carlos López</p>
+      <p style="font-size:13px;color:var(--t2);margin-bottom:14px;">Ciudad de México · Intercambio confirmado</p>
+      <button class="btn btn-p" onclick="abrirChat(1)">Ir al chat</button>
+    </div>`:'<div style="text-align:center;padding:40px 20px;color:var(--t2);"><p>Aún no tenés matches</p></div>';
+  }
+  body.innerHTML=html;
+}
+function renderOfertaCard(o){
+  const u=SAMPLE_USERS[o.userIdx];
+  return `<div class="offer-c" id="oc-${o.id}">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <div class="av ${u.cls}" style="width:38px;height:38px;font-size:14px;">${u.ini}</div>
+      <div style="flex:1;"><p class="uname">${u.nom}</p><p class="umeta">${u.loc.split(',')[0]} · hace ${o.tiempo}</p></div>
+      <span class="pill ${o.tipo==='regalo'?'pg':'pa'}">${o.tipo==='regalo'?'Regalo':'Pendiente'}</span>
+    </div>
+    <p style="font-size:12px;color:var(--t2);margin-bottom:8px;">${o.tipo==='regalo'?'Quiere regalarte:':'Te ofrece a cambio de tu <strong>#'+o.por.n+' '+o.por.c+'</strong>:'}</p>
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+      ${o.ofrece.map(s=>`<div class="mstk ms-g"><p class="mn">#${s.n}</p><p class="mc">${s.c}</p></div>`).join('')}
+      ${o.por?'<span style="font-size:18px;color:var(--t2);">→</span><div class="mstk ms-a"><p class="mn">#'+o.por.n+'</p><p class="mc">'+o.por.c+'</p></div>':''}
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-gr" style="flex:1;" onclick="rechazarOferta(${o.id})">Rechazar</button>
+      <button class="btn btn-p" style="flex:2;" onclick="aceptarOferta(${o.id})">${o.tipo==='regalo'?'Aceptar regalo':'Aceptar intercambio'}</button>
+    </div>
+  </div>`;
+}
+function aceptarOferta(id){
+  ofertasEstados[id]='aceptado';
+  matchActivo=true;
+  toast('Intercambio aceptado — ¡Match! Ahora coordiná por el chat');
+  renderIntercambios();
+}
+function rechazarOferta(id){
+  ofertasEstados[id]='rechazado';
+  toast('Oferta rechazada');
+  renderIntercambios();
+}
+function setIntTab(el,i){
+  intTab=i;
+  document.querySelectorAll('#int-tabs div').forEach((t,j)=>{
+    t.style.color=j===i?'var(--g)':'var(--t2)';
+    t.style.borderBottomColor=j===i?'var(--g)':'transparent';
+  });
+  renderIntercambios();
+}
+
+// ===== CHATS =====
+const CHATS_DEMO=[
+  {id:1,userIdx:1,ultimo:'Usemos Mercado Envíos',hora:'14:47',unread:2,match:true,detalle:'Tus #9,#15 ARG ↔ Su #4 ARG'},
+  {id:2,userIdx:0,ultimo:'Cuando quieras coordinamos',hora:'Ayer',unread:0,match:false,detalle:''},
+  {id:3,userIdx:2,ultimo:'Regalo enviado!',hora:'Lun',unread:0,match:false,detalle:''},
+];
+function renderChats(){
+  const body=document.getElementById('chats-body');
+  if(!body) return;
+  body.innerHTML=CHATS_DEMO.map(c=>{
+    const u=SAMPLE_USERS[c.userIdx];
+    return `<div class="urow" onclick="abrirChat(${c.id})" style="cursor:pointer;">
+      <div style="position:relative;">
+        <div class="av ${u.cls}" style="width:48px;height:48px;font-size:16px;">${u.ini}</div>
+        ${c.match?'<span style="position:absolute;bottom:0;right:0;background:var(--g);color:#fff;border-radius:50%;width:16px;height:16px;font-size:10px;display:flex;align-items:center;justify-content:center;">✓</span>':''}
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;justify-content:space-between;"><p class="uname">${u.nom}</p><p style="font-size:11px;color:var(--t3);">${c.hora}</p></div>
+        <p style="font-size:12px;color:var(--t2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.ultimo}</p>
+      </div>
+      ${c.unread>0?`<div style="background:var(--g);color:#fff;border-radius:50%;width:20px;height:20px;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${c.unread}</div>`:''}
+    </div>`;
+  }).join('');
+}
+function abrirChat(chatId){
+  const chat=CHATS_DEMO.find(c=>c.id===chatId)||CHATS_DEMO[0];
+  const u=SAMPLE_USERS[chat.userIdx];
+  currentChat=chat;
+  chatMsgs=[...u.msgs.map((m,i)=>({t:i%2===0?'in':'out',txt:m}))];
+  document.getElementById('chat-av').textContent=u.ini;
+  document.getElementById('chat-av').className='av '+u.cls;
+  document.getElementById('chat-nom').textContent=u.nom;
+  document.getElementById('chat-loc').textContent=u.loc.split(',')[0]+(chat.match?' · Match confirmado':'');
+  document.getElementById('chat-banner').textContent=chat.detalle?'🤝 Intercambio: '+chat.detalle:'';
+  renderChatMsgs();
+  nav('s-chat');
+}
+function renderChatMsgs(){
+  const body=document.getElementById('chat-msgs');
+  if(!body) return;
+  body.innerHTML='<div class="chat-col"><div class="chat-time">Hoy</div>'+chatMsgs.map(m=>`<div class="chat-bubble cb-${m.t}">${m.txt}</div>`).join('')+'</div>';
+  setTimeout(()=>body.scrollTop=body.scrollHeight,50);
+}
+function sendMsg(){
+  const inp=document.getElementById('chat-input');
+  const val=inp&&inp.value.trim();
+  if(!val) return;
+  chatMsgs.push({t:'out',txt:val});
+  inp.value='';
+  renderChatMsgs();
+  setTimeout(()=>{
+    const rs=['Perfecto, quedamos así!','Genial! Te aviso cuando lo envíe','Ok, coordinamos mañana','Gracias por la buena onda!','Dale, sin problema'];
+    chatMsgs.push({t:'in',txt:rs[Math.floor(Math.random()*rs.length)]});
+    renderChatMsgs();
+  },1100);
+}
+
+// ===== VALORACION =====
+let starsVal=0;
+function clickStar(e){
+  const sp=e.target.closest('[data-s]');
+  if(!sp) return;
+  starsVal=parseInt(sp.dataset.s);
+  document.querySelectorAll('#star-row span').forEach((s,i)=>{
+    s.textContent=i<starsVal?'★':'☆';
+    s.style.color=i<starsVal?'var(--am)':'var(--t3)';
+  });
+}
+function toggleValChip(el){
+  const on=el.style.background==='var(--gl)';
+  el.style.background=on?'':'var(--gl)';
+  el.style.borderColor=on?'var(--border)':'var(--gc)';
+  el.style.color=on?'var(--t2)':'var(--gd)';
+}
+function enviarValoracion(){
+  if(!starsVal){ toast('Seleccioná una calificación'); return; }
+  historial.unshift({nom:'Carlos López',loc:'CDMX',detalle:'Intercambio completado',fecha:new Date().toLocaleDateString('es')});
+  save(); nav('s-gracias');
+}
+
+// ===== PERFIL =====
+function renderPerfil(){
+  updateStats();
+  const nom=perfil.nombre||'Tu perfil';
+  const loc=[perfil.ciudad,perfil.pais].filter(Boolean).join(', ');
+  document.getElementById('perfil-nom').textContent=nom;
+  document.getElementById('perfil-loc').textContent=loc?'📍 '+loc:'';
+  const initials=nom.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('perfil-av').textContent=initials||'TU';
+  const hist=document.getElementById('pf-historial');
+  if(hist){
+    if(!historial.length) hist.innerHTML='<p style="font-size:13px;color:var(--t2);padding:16px 0;">Aún no tenés intercambios completados</p>';
+    else hist.innerHTML=historial.slice(0,5).map(h=>`<div class="urow"><div class="av av-g" style="width:36px;height:36px;font-size:13px;">${h.nom.split(' ').map(w=>w[0]).join('').slice(0,2)}</div><div style="flex:1;"><p class="uname" style="font-size:13px;">${h.nom}</p><p class="umeta">${h.loc} · ${h.detalle}</p></div><span class="pill pg" style="font-size:10px;">✓ Completado</span></div>`).join('');
+  }
+}
+function cerrarSesion(){
+  if(confirm('¿Seguro que querés cerrar sesión?')){ nav('s-splash'); }
+}
+
+// ===== REPORTE =====
+function selReport(el,tipo){
+  document.querySelectorAll('.report-opt').forEach(r=>r.classList.remove('sel'));
+  el.classList.add('sel');
+  const labels={no_envio:'No envió las figuritas',figus_mal:'Figuritas en mal estado',acoso:'Comportamiento inapropiado',fake:'Perfil falso o sospechoso',otro:'Otro motivo'};
+  document.getElementById('report-titulo').textContent='Motivo: '+labels[tipo];
+  document.getElementById('report-confirm').style.display='block';
+}
+function enviarReporte(){ toast('Reporte enviado — revisamos en 24 hs'); document.getElementById('report-confirm').style.display='none'; document.querySelectorAll('.report-opt').forEach(r=>r.classList.remove('sel')); }
+function bloquearUsuario(){ toast('Usuario bloqueado'); nav('s-chats'); }
+
+// ===== INIT =====
+load();
+if(perfil.setup){ nav('s-album'); } else { nav('s-splash'); }
+</script>
+</body>
+</html>
